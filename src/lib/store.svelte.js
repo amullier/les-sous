@@ -9,7 +9,7 @@ export const startedFresh = !localStorage.getItem(KEY)
 export function defaultState() {
   const pa = uid(), pc = uid()
   const cat = (name, expenses) => ({ id: uid(), name, expenses })
-  const exp = (name, locked = false) => ({ id: uid(), name, locked, incomeLineId: null })
+  const exp = (name, locked = false) => ({ id: uid(), name, locked, incomeLineId: null, equalSplit: false })
   return {
     settings: {
       people: [
@@ -61,7 +61,10 @@ function migrate(d) {
   if (d.settings.lockCode === undefined) d.settings.lockCode = null
   if (d.settings.savingsInit === undefined) d.settings.savingsInit = {}
   for (const c of d.settings.categories)
-    for (const e of c.expenses) if (e.incomeLineId === undefined) e.incomeLineId = null
+    for (const e of c.expenses) {
+      if (e.incomeLineId === undefined) e.incomeLineId = null
+      if (e.equalSplit === undefined) e.equalSplit = false
+    }
   for (const k of Object.keys(d.months)) if (d.months[k].savings === undefined) d.months[k].savings = {}
   return d
 }

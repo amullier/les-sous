@@ -68,13 +68,24 @@
   }
 
   // ---- Budget ----
+  // dépenses « parts égales » (prêt maison, voiture…) : montant du mois, sinon montant suggéré
+  function equalSplitTotal(k) {
+    let t = 0
+    for (const c of S.categories)
+      for (const e of c.expenses)
+        if (e.equalSplit) t += md(k).expenses[e.id] ?? expSuggest(k, e) ?? 0
+    return t
+  }
+  // part 50/50 de chacun + répartition du reste du budget selon le mode choisi
   function previs(k, pid) {
     const n = S.people.length || 1
     const b = S.monthlyBudget
     if (b == null) return null
+    const eq = equalSplitTotal(k)
+    const rest = b - eq
     const tot = assignedTotal(k)
-    if (S.budgetMode === 'equalRemaining') return personIncome(k, pid) - (tot - b) / n
-    return tot > 0 ? (b * personIncome(k, pid)) / tot : b / n
+    if (S.budgetMode === 'equalRemaining') return eq / n + personIncome(k, pid) - (tot - rest) / n
+    return eq / n + (tot > 0 ? (rest * personIncome(k, pid)) / tot : rest / n)
   }
   const realVal = (k, pid) => md(k).real[pid] ?? null
   function realTotal(k) {
@@ -385,6 +396,7 @@
             <td class="name indent" class:editing={editingExp === e.id}>
               {#if e.locked}<span class="lockic" title="Dépense fixe"><Icon name="lock" size={11} /></span>{/if}
               {e.name}
+              {#if e.equalSplit}<span class="halfic" title="Parts égales : répartie 50/50 dans le budget prévisionnel">½</span>{/if}
               {#if e.incomeLineId}
                 {@const target = S.incomeLines.find((l) => l.id === e.incomeLineId)}
                 <span class="auto" title="Comptée dans la recette « {target?.name ?? '?'} »"><Icon name="link" size={11} /></span>
@@ -568,6 +580,7 @@
   .dot.c4 { color: #f472b6; text-shadow: 0 0 6px rgba(244, 114, 182, 0.8); }
   .auto { margin-left: 4px; cursor: help; color: #67e8f9; }
   .lockic { color: var(--muted); margin-right: 2px; }
+  .halfic { color: var(--cyan); font-weight: 700; font-size: 11px; margin-left: 3px; cursor: help; }
   .autoval { color: #67e8f9; padding: 2px 5px; cursor: help; }
   .badge {
     font-size: 11px;

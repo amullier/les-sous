@@ -40,7 +40,7 @@
   }
   function addExpense(cat) {
     const id = uid()
-    cat.expenses.push({ id, name: 'Nouvelle dépense', locked: false, incomeLineId: null })
+    cat.expenses.push({ id, name: 'Nouvelle dépense', locked: false, incomeLineId: null, equalSplit: false })
     focusId = id
   }
   function removeExpense(cat, id) {
@@ -185,7 +185,7 @@
 
   <section>
     <h2>Catégories & dépenses</h2>
-    <p class="hint"><Icon name="lock" size={12} /> = dépense fixe (loyer, abonnement…) : dans le suivi, le montant du mois précédent est proposé en gris (validez-le d'un clic sur <Icon name="check" size={12} />). <Icon name="link" size={12} /> = dépense rattachée à une recette : la somme de ces dépenses alimente automatiquement la recette (ex. dépenses en tickets resto → recette « Tickets resto »).</p>
+    <p class="hint"><Icon name="lock" size={12} /> = dépense fixe (loyer, abonnement…) : dans le suivi, le montant du mois précédent est proposé en gris (validez-le d'un clic sur <Icon name="check" size={12} />). <Icon name="link" size={12} /> = dépense rattachée à une recette : la somme de ces dépenses alimente automatiquement la recette (ex. dépenses en tickets resto → recette « Tickets resto »). <b>½</b> = parts égales : dépense (prêt maison, voiture…) répartie à parts égales entre les personnes dans le budget prévisionnel ; le reste du budget suit le mode choisi.</p>
     {#each S.categories as cat, ci (cat.id)}
       <div
         class="cat"
@@ -208,6 +208,9 @@
             <span class="handle" draggable="true" title="Glisser pour réordonner" ondragstart={(ev) => dragStart(ev, cat.expenses, ei)} ondragend={dragEnd}><Icon name="grip" size={14} /></span>
             <label class="lock" title="Dépense fixe / récurrente">
               <input type="checkbox" bind:checked={e.locked} /><Icon name="lock" size={13} />
+            </label>
+            <label class="lock half" title="Parts égales : dépense répartie 50/50 dans le budget prévisionnel, quels que soient les revenus (prêt maison, voiture…)">
+              <input type="checkbox" bind:checked={e.equalSplit} /><span class="halfic">½</span>
             </label>
             <input type="text" bind:value={e.name} use:focusOnMount={e.id} />
             <label class="linkinc" title="La somme de ces dépenses alimentera automatiquement la recette choisie (ex. tickets resto)">
@@ -363,6 +366,7 @@
   .exp { padding-left: 14px; }
   .lock { display: flex; align-items: center; gap: 2px; }
   .lock input { accent-color: var(--cyan); }
+  .halfic { font-weight: 700; font-size: 13px; }
   .linkinc { display: flex; align-items: center; gap: 4px; font-size: 13px; }
   .linkinc select { max-width: 170px; font-size: 12px; padding: 4px 6px; }
   .curmonth {
