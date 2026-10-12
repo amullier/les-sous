@@ -28,7 +28,7 @@
       sel: '[data-tour="depenses"]',
       screen: 'suivi',
       title: 'Dépenses',
-      text: 'Saisissez vos dépenses par poste. Le cadenas = dépense fixe. Les montants gris sont les prévisions : cliquez sur la coche pour les valider tels quels.',
+      text: 'Saisissez vos dépenses par poste. Tapez « + » après un montant pour passer en liste (ex. tickets de courses) : le détail reste accessible en revenant sur la case. Le cadenas = dépense fixe. Les montants gris sont les prévisions : cliquez sur la coche pour les valider tels quels.',
     },
     {
       sel: '[data-tour="nav-mois"]',
@@ -100,28 +100,28 @@
 
 <style>
   .tuto { position: fixed; inset: 0; z-index: 100; }
-  .veil { position: fixed; inset: 0; background: rgba(2, 4, 10, 0.72); backdrop-filter: blur(2px); }
+  .veil { position: fixed; inset: 0; background: rgba(var(--bg-rgb), 0.72); backdrop-filter: blur(2px); }
   .hl {
     position: fixed;
     border-radius: 10px;
     box-shadow:
-      0 0 0 9999px rgba(2, 4, 10, 0.72),
+      0 0 0 9999px rgba(var(--bg-rgb), 0.72),
       0 0 0 2px var(--cyan),
-      0 0 28px rgba(34, 211, 238, 0.6),
-      inset 0 0 18px rgba(34, 211, 238, 0.15);
+      0 0 28px rgba(var(--cyan-rgb), 0.6),
+      inset 0 0 18px rgba(var(--cyan-rgb), 0.15);
     transition: all 0.25s;
     pointer-events: none;
   }
   .tip {
     position: fixed;
-    background: rgba(14, 18, 34, 0.88);
+    background: rgba(var(--bg-rgb), 0.88);
     backdrop-filter: blur(20px) saturate(1.4);
     -webkit-backdrop-filter: blur(20px) saturate(1.4);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(var(--fg-rgb), 0.14);
     border-radius: 14px;
     padding: 16px 20px;
     max-width: 360px;
-    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: 0 18px 60px rgba(var(--shadow-rgb), calc(0.6 * var(--shadow-k))), inset 0 1px 0 rgba(var(--fg-rgb), 0.08);
   }
   .tip h3 {
     margin: 0 0 6px;
@@ -131,7 +131,7 @@
     background-clip: text;
     color: transparent;
   }
-  .tip p { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: #c7cde0; }
+  .tip p { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--soft); }
   .actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
   .count { color: var(--muted); font-size: 12px; margin-right: auto; }
   button {
@@ -146,12 +146,12 @@
   }
   button:hover { background: var(--glass2); }
   button.primary {
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.85), rgba(167, 139, 250, 0.9));
+    background: linear-gradient(135deg, rgba(var(--cyan-rgb), 0.85), rgba(var(--violet-rgb), 0.9));
     border-color: transparent;
-    color: #06121c;
+    color: var(--on-accent);
     font-weight: 700;
-    box-shadow: 0 0 20px rgba(34, 211, 238, 0.4);
+    box-shadow: 0 0 20px rgba(var(--cyan-rgb), 0.4);
   }
-  button.primary:hover { box-shadow: 0 0 28px rgba(167, 139, 250, 0.55); }
+  button.primary:hover { box-shadow: 0 0 28px rgba(var(--violet-rgb), 0.55); }
   button.skip { border: none; background: none; color: var(--muted); }
 </style>

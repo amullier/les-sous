@@ -50,7 +50,8 @@ export function defaultState() {
         cat('Autres', [exp('Cadeaux'), exp('Frais bancaires'), exp('Frais santé')]),
       ],
     },
-    // 'YYYY-MM': { incomes: {lineId: n}, real: {personId: n}, expenses: {expId: n}, savings: {personId: n} }
+    // 'YYYY-MM': { incomes: {lineId: n}, real: {personId: n}, expenses: {expId: n}, savings: {personId: n},
+    //             details?: {expId: [n, n…]} } — détail d'une dépense saisie en liste (expenses = somme)
     months: {},
   }
 }

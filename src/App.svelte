@@ -57,6 +57,17 @@
     savedTimer = setTimeout(() => (saved = false), 1600)
   }
 
+  // ---- Thème clair / sombre (préférence d'affichage, hors données) ----
+  let theme = $state(document.documentElement.dataset.theme || 'dark')
+  function toggleTheme() {
+    theme = theme === 'light' ? 'dark' : 'light'
+    const root = document.documentElement
+    root.classList.add('theme-anim')
+    root.dataset.theme = theme
+    localStorage.setItem('lessous-theme', theme)
+    setTimeout(() => root.classList.remove('theme-anim'), 300)
+  }
+
   // premier démarrage (aucune donnée) : proposer d'importer une sauvegarde
   let showImportBanner = $state(startedFresh)
   function bannerImport(e) {
@@ -92,6 +103,9 @@
     <Icon name="upload" size={15} />
     <input type="file" accept=".ls,.sous,.json,application/json" onchange={bannerImport} hidden />
   </label>
+  <button class="help" title={theme === 'light' ? 'Passer au thème sombre' : 'Passer au thème clair'} onclick={toggleTheme}>
+    <Icon name={theme === 'light' ? 'moon' : 'sun'} size={16} />
+  </button>
   <button class="help" title="Revoir le tutoriel" onclick={() => (showTuto = true)}><Icon name="help" size={16} /></button>
 </header>
 
@@ -138,7 +152,7 @@
     align-items: center;
     gap: 20px;
     padding: 13px 22px;
-    background: rgba(8, 11, 22, 0.65);
+    background: rgba(var(--bg-rgb), 0.65);
     backdrop-filter: blur(18px) saturate(1.4);
     -webkit-backdrop-filter: blur(18px) saturate(1.4);
     border-bottom: 1px solid var(--border);
@@ -156,14 +170,14 @@
   .logo {
     display: inline-flex;
     color: var(--cyan);
-    filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.6));
+    filter: drop-shadow(0 0 10px rgba(var(--cyan-rgb), 0.6));
   }
   .grad {
-    background: linear-gradient(90deg, var(--cyan), var(--violet) 55%, #f472b6);
+    background: linear-gradient(90deg, var(--cyan), var(--violet) 55%, var(--pink));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 0 14px rgba(167, 139, 250, 0.35));
+    filter: drop-shadow(0 0 14px rgba(var(--violet-rgb), 0.35));
   }
   nav { display: flex; gap: 8px; }
   nav button {
@@ -190,32 +204,32 @@
     padding: 0;
     justify-content: center;
     flex: none;
-    border: 1px solid rgba(34, 211, 238, 0.35);
+    border: 1px solid rgba(var(--cyan-rgb), 0.35);
     border-radius: 50%;
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(167, 139, 250, 0.16));
-    color: #a5f3fc;
+    background: linear-gradient(135deg, rgba(var(--cyan-rgb), 0.14), rgba(var(--violet-rgb), 0.16));
+    color: var(--cyan-txt);
     cursor: pointer;
     transition: all 0.2s;
   }
   .savebtn:hover {
-    border-color: rgba(34, 211, 238, 0.7);
-    box-shadow: 0 0 16px rgba(34, 211, 238, 0.3);
-    color: #fff;
+    border-color: rgba(var(--cyan-rgb), 0.7);
+    box-shadow: 0 0 16px rgba(var(--cyan-rgb), 0.3);
+    color: var(--strong);
   }
   .savebtn.saved {
-    border-color: rgba(52, 211, 153, 0.6);
-    background: rgba(52, 211, 153, 0.14);
+    border-color: rgba(var(--green-rgb), 0.6);
+    background: rgba(var(--green-rgb), 0.14);
     color: var(--green);
-    box-shadow: 0 0 16px rgba(52, 211, 153, 0.35);
+    box-shadow: 0 0 16px rgba(var(--green-rgb), 0.35);
   }
   nav button.active {
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(167, 139, 250, 0.28));
-    color: #fff;
+    background: linear-gradient(135deg, rgba(var(--cyan-rgb), 0.22), rgba(var(--violet-rgb), 0.28));
+    color: var(--strong);
     font-weight: 600;
-    border-color: rgba(34, 211, 238, 0.45);
+    border-color: rgba(var(--cyan-rgb), 0.45);
     box-shadow:
-      0 0 18px rgba(34, 211, 238, 0.3),
-      inset 0 0 14px rgba(167, 139, 250, 0.15);
+      0 0 18px rgba(var(--cyan-rgb), 0.3),
+      inset 0 0 14px rgba(var(--violet-rgb), 0.15);
   }
   .help {
     width: 34px;
@@ -234,8 +248,8 @@
   }
   .help:hover {
     color: var(--cyan);
-    border-color: rgba(34, 211, 238, 0.6);
-    box-shadow: 0 0 14px rgba(34, 211, 238, 0.4);
+    border-color: rgba(var(--cyan-rgb), 0.6);
+    box-shadow: 0 0 14px rgba(var(--cyan-rgb), 0.4);
   }
   main {
     padding: 20px 22px;
@@ -250,12 +264,12 @@
     width: calc(100% - 44px);
     margin: 16px auto -6px;
     padding: 10px 18px;
-    border: 1px solid rgba(34, 211, 238, 0.35);
+    border: 1px solid rgba(var(--cyan-rgb), 0.35);
     border-radius: 14px;
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.1), rgba(167, 139, 250, 0.12));
-    color: #c7cde0;
+    background: linear-gradient(135deg, rgba(var(--cyan-rgb), 0.1), rgba(var(--violet-rgb), 0.12));
+    color: var(--soft);
     font-size: 13.5px;
-    box-shadow: 0 0 22px rgba(34, 211, 238, 0.12);
+    box-shadow: 0 0 22px rgba(var(--cyan-rgb), 0.12);
   }
   .banner span { flex: 1; }
   .bannerbtn {
@@ -263,18 +277,18 @@
     align-items: center;
     gap: 6px;
     padding: 7px 15px;
-    border: 1px solid rgba(34, 211, 238, 0.45);
+    border: 1px solid rgba(var(--cyan-rgb), 0.45);
     border-radius: 999px;
-    background: rgba(34, 211, 238, 0.12);
-    color: #a5f3fc;
+    background: rgba(var(--cyan-rgb), 0.12);
+    color: var(--cyan-txt);
     cursor: pointer;
     font-weight: 600;
     transition: all 0.2s;
   }
   .bannerbtn:hover {
-    border-color: rgba(34, 211, 238, 0.8);
-    box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
-    color: #fff;
+    border-color: rgba(var(--cyan-rgb), 0.8);
+    box-shadow: 0 0 14px rgba(var(--cyan-rgb), 0.35);
+    color: var(--strong);
   }
   .bannerclose {
     display: inline-flex;
@@ -291,5 +305,5 @@
     flex: none;
     transition: all 0.2s;
   }
-  .bannerclose:hover { color: var(--txt); border-color: rgba(255, 255, 255, 0.3); }
+  .bannerclose:hover { color: var(--txt); border-color: rgba(var(--fg-rgb), 0.3); }
 </style>

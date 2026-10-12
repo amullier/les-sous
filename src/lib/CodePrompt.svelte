@@ -56,7 +56,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(4, 6, 14, 0.65);
+    background: rgba(var(--bg-rgb), 0.65);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
   }
@@ -68,12 +68,12 @@
     padding: 30px 42px;
     border: 1px solid var(--border);
     border-radius: 22px;
-    background: rgba(10, 14, 28, 0.92);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    background: rgba(var(--bg-rgb), 0.92);
+    box-shadow: 0 20px 60px rgba(var(--shadow-rgb), calc(0.55 * var(--shadow-k))), inset 0 1px 0 rgba(var(--fg-rgb), 0.07);
   }
   .box.wrong {
     animation: shake 0.4s;
-    border-color: rgba(248, 113, 113, 0.6);
+    border-color: rgba(var(--red-rgb), 0.6);
   }
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
@@ -82,11 +82,11 @@
   }
   .padlock {
     color: var(--cyan);
-    filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.6));
+    filter: drop-shadow(0 0 12px rgba(var(--cyan-rgb), 0.6));
   }
   h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.02em; }
   p { margin: 0 0 6px; color: var(--muted); font-size: 13.5px; }
-  .box.wrong p { color: #f87171; }
+  .box.wrong p { color: var(--red); }
   input {
     font: inherit;
     font-size: 18px;
@@ -95,18 +95,18 @@
     width: 180px;
     color: var(--txt);
     padding: 10px 12px;
-    background: rgba(6, 10, 22, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(var(--bg-rgb), 0.6);
+    border: 1px solid rgba(var(--fg-rgb), 0.12);
     border-radius: 12px;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+    box-shadow: inset 0 2px 6px rgba(var(--shadow-rgb), calc(0.4 * var(--shadow-k)));
   }
   input:focus {
     outline: none;
-    border-color: rgba(167, 139, 250, 0.75);
+    border-color: rgba(var(--violet-rgb), 0.75);
     box-shadow:
-      inset 0 2px 6px rgba(0, 0, 0, 0.35),
-      0 0 0 3px rgba(167, 139, 250, 0.16),
-      0 0 18px rgba(167, 139, 250, 0.3);
+      inset 0 2px 6px rgba(var(--shadow-rgb), calc(0.35 * var(--shadow-k))),
+      0 0 0 3px rgba(var(--violet-rgb), 0.16),
+      0 0 18px rgba(var(--violet-rgb), 0.3);
   }
   .actions { display: flex; gap: 10px; margin-top: 6px; }
   .actions button {
@@ -126,15 +126,15 @@
   }
   .ghost:hover { color: var(--txt); background: var(--glass2); }
   .ok {
-    border: 1px solid rgba(34, 211, 238, 0.45);
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(167, 139, 250, 0.2));
-    color: #a5f3fc;
+    border: 1px solid rgba(var(--cyan-rgb), 0.45);
+    background: linear-gradient(135deg, rgba(var(--cyan-rgb), 0.18), rgba(var(--violet-rgb), 0.2));
+    color: var(--cyan-txt);
     font-weight: 600;
   }
   .ok:hover:not(:disabled) {
-    border-color: rgba(34, 211, 238, 0.8);
-    box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
-    color: #fff;
+    border-color: rgba(var(--cyan-rgb), 0.8);
+    box-shadow: 0 0 14px rgba(var(--cyan-rgb), 0.35);
+    color: var(--strong);
   }
   .ok:disabled { opacity: 0.45; cursor: default; }
 </style>

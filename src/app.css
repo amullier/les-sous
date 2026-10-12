@@ -1,22 +1,102 @@
 * { box-sizing: border-box; }
 
+/* ---- Thème sombre (par défaut) ---- */
 :root {
   color-scheme: dark;
+  --fg-rgb: 255, 255, 255;
+  --bg-rgb: 8, 11, 22;
+  --shadow-rgb: 0, 0, 0;
+  --shadow-k: 1;
+  --cyan-rgb: 34, 211, 238;
+  --violet-rgb: 167, 139, 250;
+  --green-rgb: 52, 211, 153;
+  --orange-rgb: 251, 146, 60;
+  --red-rgb: 248, 113, 113;
+  --pink-rgb: 244, 114, 182;
+
   --bg: #05070f;
-  --panel: rgba(255, 255, 255, 0.035);
-  --glass: rgba(255, 255, 255, 0.06);
-  --glass2: rgba(255, 255, 255, 0.1);
-  --border: rgba(255, 255, 255, 0.1);
+  --surface: #0a0e1c;
+  --panel: rgba(var(--fg-rgb), 0.035);
+  --glass: rgba(var(--fg-rgb), 0.06);
+  --glass2: rgba(var(--fg-rgb), 0.1);
+  --border: rgba(var(--fg-rgb), 0.1);
   --txt: #e8ecf8;
+  --txt2: #dfe5f5;
+  --soft: #c7cde0;
   --muted: #8b93ad;
+  --muted2: #8d95b5;
+  --dim: #5d6684;
+  --faint: #4b5470;
+  --strong: #fff;
+  --on-accent: #06121c;
   --cyan: #22d3ee;
   --violet: #a78bfa;
   --green: #34d399;
   --orange: #fb923c;
   --red: #f87171;
+  --pink: #f472b6;
+  --cyan-txt: #a5f3fc;
+  --green-txt: #6ee7b7;
+  --violet-txt: #c4b5fd;
+  --orange-txt: #fdba74;
+  /* fonds opaques des cellules collantes du tableau */
+  --head-cur: #0b2432;
+  --sec-rec: #0b1e18;
+  --sec-prev: #081c24;
+  --sec-real: #151129;
+  --sec-dep: #251507;
+  --sec-cat: #121729;
+  --row-hover: #0e1526;
+  --halo-a: 0.28;
 }
 
-html { scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
+/* ---- Thème clair : même esprit néon, sur fond lumineux ---- */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --fg-rgb: 20, 28, 60;
+  --bg-rgb: 255, 255, 255;
+  --shadow-rgb: 40, 50, 90;
+  --shadow-k: 0.35;
+  --cyan-rgb: 8, 145, 178;
+  --violet-rgb: 124, 58, 237;
+  --green-rgb: 5, 150, 105;
+  --orange-rgb: 234, 88, 12;
+  --red-rgb: 220, 38, 38;
+  --pink-rgb: 219, 39, 119;
+
+  --bg: #f3f5fb;
+  --surface: #ffffff;
+  --panel: rgba(255, 255, 255, 0.92);
+  --txt: #161c30;
+  --txt2: #1f2640;
+  --soft: #3a4260;
+  --muted: #5f6782;
+  --muted2: #6b7390;
+  --dim: #7c849e;
+  --faint: #a3aac0;
+  --strong: #0b1020;
+  --on-accent: #ffffff;
+  --cyan: #0891b2;
+  --violet: #7c3aed;
+  --green: #059669;
+  --orange: #ea580c;
+  --red: #dc2626;
+  --pink: #db2777;
+  --cyan-txt: #0e7490;
+  --green-txt: #047857;
+  --violet-txt: #6d28d9;
+  --orange-txt: #c2410c;
+  --head-cur: #dcf1f7;
+  --sec-rec: #e7f5ef;
+  --sec-prev: #e5f3f8;
+  --sec-real: #efeafc;
+  --sec-dep: #fcefe6;
+  --sec-cat: #f6f8fc;
+  --row-hover: #eef2fa;
+  --halo-a: 0.14;
+}
+
+html { scrollbar-color: rgba(var(--fg-rgb), 0.18) transparent; }
 
 body {
   margin: 0;
@@ -34,22 +114,27 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(640px 420px at 12% -6%, rgba(124, 58, 237, 0.28), transparent 62%),
-    radial-gradient(720px 520px at 88% 8%, rgba(34, 211, 238, 0.17), transparent 62%),
-    radial-gradient(900px 640px at 50% 112%, rgba(52, 211, 153, 0.13), transparent 62%);
+    radial-gradient(640px 420px at 12% -6%, rgba(124, 58, 237, var(--halo-a)), transparent 62%),
+    radial-gradient(720px 520px at 88% 8%, rgba(var(--cyan-rgb), calc(var(--halo-a) * 0.6)), transparent 62%),
+    radial-gradient(900px 640px at 50% 112%, rgba(var(--green-rgb), calc(var(--halo-a) * 0.45)), transparent 62%);
 }
 
-::selection { background: rgba(34, 211, 238, 0.35); }
+::selection { background: rgba(var(--cyan-rgb), 0.3); }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(var(--fg-rgb), 0.14);
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
-::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.28); }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(var(--fg-rgb), 0.28); }
+
+/* transition douce au changement de thème */
+html.theme-anim, html.theme-anim * {
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s, fill 0.25s, stroke 0.25s !important;
+}
 
 /* badge Netlify injecté au runtime */
 #nl-badge-frame {

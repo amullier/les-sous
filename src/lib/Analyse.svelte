@@ -243,7 +243,7 @@
     background: var(--panel);
     backdrop-filter: blur(16px) saturate(1.3);
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow: 0 18px 50px rgba(var(--shadow-rgb), calc(0.5 * var(--shadow-k))), inset 0 1px 0 rgba(var(--fg-rgb), 0.06);
     padding: 20px 24px;
   }
   h2 {
@@ -252,7 +252,7 @@
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: var(--cyan);
-    text-shadow: 0 0 16px rgba(34, 211, 238, 0.5);
+    text-shadow: 0 0 16px rgba(var(--cyan-rgb), 0.5);
   }
   .toolbar { display: flex; align-items: center; gap: 10px; }
   .toolbar label { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
@@ -261,8 +261,8 @@
     font: inherit;
     color: var(--txt);
     padding: 7px 30px 7px 12px;
-    background: rgba(6, 10, 22, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(var(--bg-rgb), 0.55);
+    border: 1px solid rgba(var(--fg-rgb), 0.09);
     border-radius: 10px;
     appearance: none;
     -webkit-appearance: none;
@@ -270,13 +270,13 @@
     background-repeat: no-repeat;
     background-position: right 11px center;
     cursor: pointer;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+    box-shadow: inset 0 2px 6px rgba(var(--shadow-rgb), calc(0.4 * var(--shadow-k)));
     transition: border-color 0.18s, box-shadow 0.18s;
   }
   select:focus {
     outline: none;
-    border-color: rgba(167, 139, 250, 0.75);
-    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.16), 0 0 18px rgba(167, 139, 250, 0.3);
+    border-color: rgba(var(--violet-rgb), 0.75);
+    box-shadow: 0 0 0 3px rgba(var(--violet-rgb), 0.16), 0 0 18px rgba(var(--violet-rgb), 0.3);
   }
 
   /* --- répartition --- */
@@ -293,10 +293,10 @@
     font-size: 13.5px;
   }
   .swatch { width: 11px; height: 11px; border-radius: 3px; }
-  .lname { color: #c7cde0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lname { color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lval { font-variant-numeric: tabular-nums; text-align: right; }
   .lpct { color: var(--muted); font-size: 12px; text-align: right; }
-  .lavg { color: #5d6684; font-size: 11.5px; text-align: right; font-variant-numeric: tabular-nums; }
+  .lavg { color: var(--dim); font-size: 11.5px; text-align: right; font-variant-numeric: tabular-nums; }
   .empty { color: var(--muted); font-size: 13.5px; }
 
   /* --- évolution --- */
@@ -317,7 +317,7 @@
   .chip.on { opacity: 1; box-shadow: 0 0 10px color-mix(in srgb, var(--c) 45%, transparent); }
   .chip:hover { opacity: 1; }
   .chart { width: 100%; height: auto; }
-  .grid { stroke: rgba(255, 255, 255, 0.07); }
+  .grid { stroke: rgba(var(--fg-rgb), 0.07); }
   .ylab { fill: var(--muted); font-size: 10.5px; text-anchor: end; font-variant-numeric: tabular-nums; }
   .xlab { fill: var(--muted); font-size: 10.5px; text-anchor: middle; }
   .line {
@@ -365,7 +365,7 @@
     font-size: 13px;
     align-items: center;
   }
-  .dname { color: #c7cde0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dname { color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dval { font-variant-numeric: tabular-nums; text-align: right; }
   .dval.zeroval { color: var(--muted); }
   .dpct { color: var(--muted); font-size: 11.5px; text-align: right; }

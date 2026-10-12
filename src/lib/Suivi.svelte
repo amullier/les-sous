@@ -2,7 +2,7 @@
   import { store } from './store.svelte.js'
   import AmountInput from './AmountInput.svelte'
   import Icon from './Icon.svelte'
-  import { fmt, fmt0, pct, addMonths, monthLabel, todayKey, trend } from './utils.js'
+  import { fmt, fmt0, pct, addMonths, monthLabel, todayKey, trend, sumAmounts } from './utils.js'
 
   const S = $derived(store.settings)
   // début de suivi : mois paramétré, sinon mois courant
@@ -164,8 +164,18 @@
   }
   function setExp(k, id, v) {
     const m = ensure(k)
+    if (m.details) delete m.details[id]
     if (v == null) delete m.expenses[id]
     else m.expenses[id] = v
+  }
+  // saisie « liste » : on garde le détail des montants, la dépense vaut leur somme
+  const expDetails = (k, id) => md(k).details?.[id] ?? null
+  function setExpList(k, id, list) {
+    if (list.length < 2) return setExp(k, id, list[0] ?? null)
+    const m = ensure(k)
+    m.details ??= {}
+    m.details[id] = list
+    m.expenses[id] = sumAmounts(list)
   }
 
   // dépense en cours de saisie : surbrillance du nom à gauche
@@ -189,7 +199,7 @@
     t.selectionStart === 0 && t.selectionEnd === t.value.length && t.value.length > 0
   function navKey(e) {
     const t = e.target
-    if (!t.matches?.('input.amt')) return
+    if (e.defaultPrevented || !t.matches?.('input.amt')) return
     const key = e.key === 'Enter' ? 'ArrowDown' : e.key
     if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) return
     // gauche/droite : on ne navigue que si le curseur est au bord (ou tout sélectionné),
@@ -414,11 +424,19 @@
                       title="Reprendre le montant du mois précédent ({fmt(sug)})"
                       onclick={() => setExp(k, e.id, sug)}><Icon name="check" size={11} /></button>
                   {/if}
+                  {#if expDetails(k, e.id)?.length > 1}
+                    <button
+                      class="ghost listic"
+                      title="Détail : {expDetails(k, e.id).map((x) => fmt(x)).join(' + ')}"
+                      onclick={(ev) => ev.currentTarget.nextElementSibling?.focus()}><Icon name="list" size={11} /></button>
+                  {/if}
                   <AmountInput
                     value={expVal(k, e.id)}
                     placeholder={expVal(k, e.id) == null && sug != null ? fmt0(sug) : ''}
                     dimZero
+                    details={expDetails(k, e.id)}
                     onchange={(v) => setExp(k, e.id, v)}
+                    ondetails={(list) => setExpList(k, e.id, list)}
                     onediting={(on) => (editingExp = on ? e.id : null)} />
                 </div>
               </td>
@@ -450,8 +468,8 @@
   }
   .toolbar button:hover {
     color: var(--cyan);
-    border-color: rgba(34, 211, 238, 0.5);
-    box-shadow: 0 0 12px rgba(34, 211, 238, 0.25);
+    border-color: rgba(var(--cyan-rgb), 0.5);
+    box-shadow: 0 0 12px rgba(var(--cyan-rgb), 0.25);
   }
 
   .scroller {
@@ -463,7 +481,7 @@
     background: var(--panel);
     backdrop-filter: blur(16px) saturate(1.3);
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow: 0 18px 50px rgba(var(--shadow-rgb), calc(0.5 * var(--shadow-k))), inset 0 1px 0 rgba(var(--fg-rgb), 0.06);
   }
   table { border-collapse: separate; border-spacing: 0; min-width: 100%; }
   th, td { padding: 4px 8px; font-size: 13.5px; white-space: nowrap; }
@@ -476,27 +494,27 @@
     text-transform: uppercase;
     letter-spacing: 0.14em;
     border-bottom: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.02);
+    background: rgba(var(--fg-rgb), 0.02);
   }
   thead th.current {
     color: var(--cyan);
-    text-shadow: 0 0 14px rgba(34, 211, 238, 0.8);
+    text-shadow: 0 0 14px rgba(var(--cyan-rgb), 0.8);
   }
   .name {
     text-align: left;
     position: sticky;
     left: 0;
-    background: #0a0e1c;
+    background: var(--surface);
     min-width: 200px;
     z-index: 1;
-    color: #c7cde0;
+    color: var(--soft);
   }
-  thead th.name, thead th.avg { background: #0a0e1c; }
+  thead th.name, thead th.avg { background: var(--surface); }
   .name.indent { padding-left: 24px; }
   td.name.editing {
-    background: #0b2432 !important;
-    color: #67e8f9;
-    text-shadow: 0 0 12px rgba(34, 211, 238, 0.55);
+    background: var(--head-cur) !important;
+    color: var(--cyan-txt);
+    text-shadow: 0 0 12px rgba(var(--cyan-rgb), 0.55);
     box-shadow: inset 3px 0 0 var(--cyan);
     transition: background 0.15s, color 0.15s;
   }
@@ -510,26 +528,26 @@
   .num {
     text-align: right;
     min-width: 110px;
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    border-right: 1px solid rgba(var(--fg-rgb), 0.06);
     font-variant-numeric: tabular-nums;
   }
   .trend { text-align: center; width: 32px; font-size: 12.5px; }
-  .trend.good { color: var(--green); text-shadow: 0 0 10px rgba(52, 211, 153, 0.75); }
-  .trend.bad { color: var(--red); text-shadow: 0 0 10px rgba(248, 113, 113, 0.75); }
-  .trend.flat { color: #4b5470; }
+  .trend.good { color: var(--green); text-shadow: 0 0 10px rgba(var(--green-rgb), 0.75); }
+  .trend.bad { color: var(--red); text-shadow: 0 0 10px rgba(var(--red-rgb), 0.75); }
+  .trend.flat { color: var(--faint); }
 
   .sec td { font-weight: 700; padding: 9px 8px; }
-  .sec.rec td { background: rgba(52, 211, 153, 0.09); color: #6ee7b7; }
-  .sec.rec td.name { background: #0b1e18; }
-  .sec.prev td { background: rgba(34, 211, 238, 0.09); color: #67e8f9; }
-  .sec.prev td.name { background: #081c24; }
-  .sec.real td { background: rgba(167, 139, 250, 0.1); color: #c4b5fd; }
-  .sec.real td.name { background: #151129; }
-  .sec.dep td { background: rgba(251, 146, 60, 0.1); color: #fdba74; }
-  .sec.dep td.name { background: #251507; }
+  .sec.rec td { background: rgba(var(--green-rgb), 0.09); color: var(--green-txt); }
+  .sec.rec td.name { background: var(--sec-rec); }
+  .sec.prev td { background: rgba(var(--cyan-rgb), 0.09); color: var(--cyan-txt); }
+  .sec.prev td.name { background: var(--sec-prev); }
+  .sec.real td { background: rgba(var(--violet-rgb), 0.1); color: var(--violet-txt); }
+  .sec.real td.name { background: var(--sec-real); }
+  .sec.dep td { background: rgba(var(--orange-rgb), 0.1); color: var(--orange-txt); }
+  .sec.dep td.name { background: var(--sec-dep); }
 
-  .cat td { font-weight: 600; background: rgba(255, 255, 255, 0.045); color: #dfe5f5; }
-  .cat td.name { background: #121729; padding: 0; }
+  .cat td { font-weight: 600; background: var(--sec-cat); color: var(--txt2); }
+  .cat td.name { background: var(--sec-cat); padding: 0; }
   .fold {
     font: inherit;
     font-weight: 600;
@@ -552,7 +570,7 @@
     justify-content: center;
     margin-right: 6px;
     padding: 1px 5px;
-    border: 1px solid rgba(251, 146, 60, 0.35);
+    border: 1px solid rgba(var(--orange-rgb), 0.35);
     border-radius: 6px;
     background: none;
     color: inherit;
@@ -562,45 +580,45 @@
   }
   .foldall:hover {
     border-color: var(--orange);
-    box-shadow: 0 0 8px rgba(251, 146, 60, 0.35);
+    box-shadow: 0 0 8px rgba(var(--orange-rgb), 0.35);
   }
   .num.zero { color: var(--muted); }
 
   .num.muted { color: var(--muted); }
-  tbody tr:not(.sec):not(.cat):hover td { background: rgba(34, 211, 238, 0.05); }
-  tbody tr:not(.sec):not(.cat):hover td.name { background: #0e1526; }
+  tbody tr:not(.sec):not(.cat):hover td { background: rgba(var(--cyan-rgb), 0.05); }
+  tbody tr:not(.sec):not(.cat):hover td.name { background: var(--row-hover); }
   tbody { border-bottom: 14px solid transparent; }
 
-  .share { color: #5d6684; font-size: 11px; margin-left: 4px; }
+  .share { color: var(--dim); font-size: 11px; margin-left: 4px; }
   .dot { font-size: 7px; vertical-align: 2px; margin: 0 1px; }
-  .dot.c0 { color: var(--cyan); text-shadow: 0 0 6px rgba(34, 211, 238, 0.8); }
-  .dot.c1 { color: var(--violet); text-shadow: 0 0 6px rgba(167, 139, 250, 0.8); }
-  .dot.c2 { color: var(--green); text-shadow: 0 0 6px rgba(52, 211, 153, 0.8); }
-  .dot.c3 { color: var(--orange); text-shadow: 0 0 6px rgba(251, 146, 60, 0.8); }
-  .dot.c4 { color: #f472b6; text-shadow: 0 0 6px rgba(244, 114, 182, 0.8); }
-  .auto { margin-left: 4px; cursor: help; color: #67e8f9; }
+  .dot.c0 { color: var(--cyan); text-shadow: 0 0 6px rgba(var(--cyan-rgb), 0.8); }
+  .dot.c1 { color: var(--violet); text-shadow: 0 0 6px rgba(var(--violet-rgb), 0.8); }
+  .dot.c2 { color: var(--green); text-shadow: 0 0 6px rgba(var(--green-rgb), 0.8); }
+  .dot.c3 { color: var(--orange); text-shadow: 0 0 6px rgba(var(--orange-rgb), 0.8); }
+  .dot.c4 { color: var(--pink); text-shadow: 0 0 6px rgba(var(--pink-rgb), 0.8); }
+  .auto { margin-left: 4px; cursor: help; color: var(--cyan-txt); }
   .lockic { color: var(--muted); margin-right: 2px; }
   .halfic { color: var(--cyan); font-weight: 700; font-size: 11px; margin-left: 3px; cursor: help; }
-  .autoval { color: #67e8f9; padding: 2px 5px; cursor: help; }
+  .autoval { color: var(--cyan-txt); padding: 2px 5px; cursor: help; }
   .badge {
     font-size: 11px;
     border-radius: 999px;
     padding: 1px 8px;
     margin-left: 6px;
-    background: rgba(52, 211, 153, 0.15);
+    background: rgba(var(--green-rgb), 0.15);
     color: var(--green);
-    border: 1px solid rgba(52, 211, 153, 0.35);
+    border: 1px solid rgba(var(--green-rgb), 0.35);
   }
   .badge.over {
-    background: rgba(248, 113, 113, 0.15);
+    background: rgba(var(--red-rgb), 0.15);
     color: var(--red);
-    border-color: rgba(248, 113, 113, 0.4);
-    box-shadow: 0 0 10px rgba(248, 113, 113, 0.3);
+    border-color: rgba(var(--red-rgb), 0.4);
+    box-shadow: 0 0 10px rgba(var(--red-rgb), 0.3);
   }
   .cellrow { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
   .cellrow .share { flex: none; min-width: 34px; text-align: right; }
   .ghost {
-    border: 1px dashed rgba(255, 255, 255, 0.25);
+    border: 1px dashed rgba(var(--fg-rgb), 0.25);
     background: none;
     color: var(--muted);
     border-radius: 5px;
@@ -612,7 +630,13 @@
   .ghost:hover {
     color: var(--green);
     border-color: var(--green);
-    box-shadow: 0 0 10px rgba(52, 211, 153, 0.35);
+    box-shadow: 0 0 10px rgba(var(--green-rgb), 0.35);
+  }
+  .ghost.listic { border-style: solid; color: var(--cyan-txt); border-color: rgba(var(--cyan-rgb), 0.4); }
+  .ghost.listic:hover {
+    color: var(--cyan);
+    border-color: var(--cyan);
+    box-shadow: 0 0 10px rgba(var(--cyan-rgb), 0.35);
   }
   small { font-weight: normal; color: var(--muted); }
   button { cursor: pointer; }

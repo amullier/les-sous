@@ -55,7 +55,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--bg, #080b16);
+    background: var(--bg, var(--bg));
   }
   .box {
     display: flex;
@@ -65,13 +65,13 @@
     padding: 34px 46px;
     border: 1px solid var(--border);
     border-radius: 22px;
-    background: rgba(10, 14, 28, 0.7);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    background: rgba(var(--bg-rgb), 0.7);
+    box-shadow: 0 20px 60px rgba(var(--shadow-rgb), calc(0.55 * var(--shadow-k))), inset 0 1px 0 rgba(var(--fg-rgb), 0.07);
     transition: transform 0.1s;
   }
   .box.wrong {
     animation: shake 0.4s;
-    border-color: rgba(248, 113, 113, 0.6);
+    border-color: rgba(var(--red-rgb), 0.6);
   }
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
@@ -80,11 +80,11 @@
   }
   .padlock {
     color: var(--cyan);
-    filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.6));
+    filter: drop-shadow(0 0 12px rgba(var(--cyan-rgb), 0.6));
   }
   h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: 0.02em; }
   .grad {
-    background: linear-gradient(90deg, var(--cyan), var(--violet) 55%, #f472b6);
+    background: linear-gradient(90deg, var(--cyan), var(--violet) 55%, var(--pink));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -98,29 +98,29 @@
     width: 180px;
     color: var(--txt);
     padding: 10px 12px;
-    background: rgba(6, 10, 22, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(var(--bg-rgb), 0.6);
+    border: 1px solid rgba(var(--fg-rgb), 0.12);
     border-radius: 12px;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+    box-shadow: inset 0 2px 6px rgba(var(--shadow-rgb), calc(0.4 * var(--shadow-k)));
   }
   input:focus {
     outline: none;
-    border-color: rgba(167, 139, 250, 0.75);
+    border-color: rgba(var(--violet-rgb), 0.75);
     box-shadow:
-      inset 0 2px 6px rgba(0, 0, 0, 0.35),
-      0 0 0 3px rgba(167, 139, 250, 0.16),
-      0 0 18px rgba(167, 139, 250, 0.3);
+      inset 0 2px 6px rgba(var(--shadow-rgb), calc(0.35 * var(--shadow-k))),
+      0 0 0 3px rgba(var(--violet-rgb), 0.16),
+      0 0 18px rgba(var(--violet-rgb), 0.3);
   }
   .dots { display: flex; gap: 9px; margin-top: 4px; }
   .dot {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(var(--fg-rgb), 0.14);
     transition: all 0.15s;
   }
   .dot.on {
     background: var(--cyan);
-    box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+    box-shadow: 0 0 8px rgba(var(--cyan-rgb), 0.7);
   }
 </style>

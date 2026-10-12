@@ -11,13 +11,20 @@ export function pct(n) {
   return Math.round(n * 100) + ' %'
 }
 
+export const sumAmounts = (list) => Math.round(list.reduce((a, b) => a + b, 0) * 100) / 100
+
+// Découpe "11,2+50-60" en [11.2, 50, -60] (undefined si invalide)
+export function splitAmounts(s) {
+  s = String(s).replace(/[\s€]/g, '').replace(/,/g, '.')
+  if (!/^[-+]?\d+(\.\d+)?([+-]\d+(\.\d+)?)*$/.test(s)) return undefined
+  return s.match(/[-+]?\d+(\.\d+)?/g).map((x) => Math.round(parseFloat(x) * 100) / 100)
+}
+
 // Accepte "12", "12,5", "1 200", "11,2+50+60", "100-20"…
 export function parseAmount(s) {
-  s = String(s).replace(/[\s€]/g, '').replace(/,/g, '.')
-  if (s === '') return null
-  if (!/^[-+]?\d+(\.\d+)?([+-]\d+(\.\d+)?)*$/.test(s)) return undefined
-  const parts = s.match(/[-+]?\d+(\.\d+)?/g)
-  return Math.round(parts.reduce((a, b) => a + parseFloat(b), 0) * 100) / 100
+  if (String(s).replace(/[\s€]/g, '') === '') return null
+  const parts = splitAmounts(s)
+  return parts && sumAmounts(parts)
 }
 
 export function todayKey() {

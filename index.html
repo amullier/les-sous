@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Accueil</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='34' fill='none' stroke='%238b93ad' stroke-width='10'/></svg>" />
+    <script>
+      // thème appliqué avant le rendu (évite un flash)
+      document.documentElement.dataset.theme =
+        localStorage.getItem('lessous-theme') ||
+        (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+    </script>
   </head>
   <body>
     <div id="app"></div>
