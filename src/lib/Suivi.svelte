@@ -85,7 +85,11 @@
     const rest = b - eq
     const tot = assignedTotal(k)
     if (S.budgetMode === 'equalRemaining') return eq / n + personIncome(k, pid) - (tot - rest) / n
-    return eq / n + (tot > 0 ? (rest * personIncome(k, pid)) / tot : rest / n)
+    // proportionnelle : au prorata des revenus restants une fois la part 50/50 payée
+    const left = (id) => Math.max(0, personIncome(k, id) - eq / n)
+    let totLeft = 0
+    for (const p of S.people) totLeft += left(p.id)
+    return eq / n + (totLeft > 0 ? (rest * left(pid)) / totLeft : rest / n)
   }
   const realVal = (k, pid) => md(k).real[pid] ?? null
   function realTotal(k) {
@@ -326,7 +330,14 @@
           <td class="avg"></td>
           {#each months as k (k)}
             <td class="trend flat"></td>
-            <td class="num muted">{fmt(previs(k, p.id))}</td>
+            <td class="num muted">
+              <div class="cellrow">
+                {fmt(previs(k, p.id))}
+                {#if previs(k, p.id) != null && S.monthlyBudget > 0}
+                  <span class="share">{pct(previs(k, p.id) / S.monthlyBudget)}</span>
+                {/if}
+              </div>
+            </td>
           {/each}
         </tr>
       {/each}
