@@ -158,10 +158,7 @@
 
   <section>
     <h2>Budget prévisionnel</h2>
-    <label class="row">
-      <span>Montant mensuel</span>
-      <input type="number" min="0" step="10" bind:value={store.settings.monthlyBudget} /> €
-    </label>
+    <p class="hint">Le montant se saisit mois par mois dans le suivi ; la moyenne du budget réel des 3 derniers mois y est proposée.</p>
     <div class="radios">
       <label>
         <input type="radio" bind:group={store.settings.budgetMode} value="proportional" />

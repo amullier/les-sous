@@ -68,6 +68,21 @@
   }
 
   // ---- Budget ----
+  const budgetVal = (k) => md(k).budget ?? null
+  // suggestion = moyenne du budget réel des 3 mois précédents (mois renseignés uniquement), arrondie à l'euro
+  function budgetSuggest(k) {
+    let s = 0, n = 0
+    for (let i = 1; i <= 3; i++) {
+      const v = realTotal(addMonths(k, -i))
+      if (v != null) { s += v; n++ }
+    }
+    return n ? Math.round(s / n) : null
+  }
+  function setBudget(k, v) {
+    const m = ensure(k)
+    if (v == null) delete m.budget
+    else m.budget = v
+  }
   // dépenses « parts égales » (prêt maison, voiture…) : montant du mois, sinon montant suggéré
   function equalSplitTotal(k) {
     let t = 0
@@ -79,7 +94,7 @@
   // part 50/50 de chacun + répartition du reste du budget selon le mode choisi
   function previs(k, pid) {
     const n = S.people.length || 1
-    const b = S.monthlyBudget
+    const b = budgetVal(k)
     if (b == null) return null
     const eq = equalSplitTotal(k)
     const rest = b - eq
@@ -320,8 +335,22 @@
         <td class="name">Budget prévisionnel</td>
         <td class="avg"></td>
         {#each months as k (k)}
+          {@const sug = budgetSuggest(k)}
           <td class="trend flat"></td>
-          <td class="num total">{fmt(S.monthlyBudget)}</td>
+          <td class="num total">
+            <div class="cellrow">
+              {#if budgetVal(k) == null && sug != null}
+                <button
+                  class="ghost"
+                  title="Reprendre la moyenne du budget réel des 3 derniers mois ({fmt(sug)})"
+                  onclick={() => setBudget(k, sug)}><Icon name="check" size={11} /></button>
+              {/if}
+              <AmountInput
+                value={budgetVal(k)}
+                placeholder={budgetVal(k) == null && sug != null ? fmt0(sug) : ''}
+                onchange={(v) => setBudget(k, v)} />
+            </div>
+          </td>
         {/each}
       </tr>
       {#each S.people as p (p.id)}
@@ -333,8 +362,8 @@
             <td class="num muted">
               <div class="cellrow">
                 {fmt(previs(k, p.id))}
-                {#if previs(k, p.id) != null && S.monthlyBudget > 0}
-                  <span class="share">{pct(previs(k, p.id) / S.monthlyBudget)}</span>
+                {#if previs(k, p.id) != null && budgetVal(k) > 0}
+                  <span class="share">{pct(previs(k, p.id) / budgetVal(k))}</span>
                 {/if}
               </div>
             </td>
@@ -385,11 +414,12 @@
         <td class="avg">{fmt0(avg12(expTotal))}</td>
         {#each months as k (k)}
           {@const t = expTotal(k)}
+          {@const b = budgetVal(k)}
           {@render tcell(t, expTotal(addMonths(k, -1)), false)}
           <td class="num total">
             {fmt(t)}
-            {#if t != null && S.monthlyBudget > 0}
-              <span class="badge" class:over={t > S.monthlyBudget}>{pct(t / S.monthlyBudget)}</span>
+            {#if t != null && b > 0}
+              <span class="badge" class:over={t > b}>{pct(t / b)}</span>
             {/if}
           </td>
         {/each}

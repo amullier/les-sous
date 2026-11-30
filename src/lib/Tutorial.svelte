@@ -22,7 +22,7 @@
       sel: '[data-tour="budget"]',
       screen: 'suivi',
       title: 'Budget',
-      text: 'Le prévisionnel répartit automatiquement le budget entre les personnes (à la proportionnelle ou au même reste à vivre). Dans « Budget réel », saisissez ce que chacun a réellement versé.',
+      text: 'Saisissez le budget prévisionnel de chaque mois (la moyenne du budget réel des 3 derniers mois est proposée, validez-la d\'un clic) : il est réparti automatiquement entre les personnes (à la proportionnelle ou au même reste à vivre). Dans « Budget réel », saisissez ce que chacun a réellement versé.',
     },
     {
       sel: '[data-tour="depenses"]',

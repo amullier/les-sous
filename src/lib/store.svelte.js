@@ -1,4 +1,4 @@
-import { uid } from './utils.js'
+import { uid, todayKey, addMonths } from './utils.js'
 import { askCode } from './codePrompt.svelte.js'
 
 const KEY = 'lessous-v1'
@@ -22,7 +22,6 @@ export function defaultState() {
         { id: uid(), name: 'Recettes exceptionnelles', personId: null },
       ],
       budgetMode: 'proportional', // 'proportional' | 'equalRemaining'
-      monthlyBudget: null,
       monthsToShow: 4,
       startMonth: null, // 'YYYY-MM' — par défaut : mois courant
       tutorialDone: false,
@@ -51,6 +50,7 @@ export function defaultState() {
       ],
     },
     // 'YYYY-MM': { incomes: {lineId: n}, real: {personId: n}, expenses: {expId: n}, savings: {personId: n},
+    //             budget?: n — budget prévisionnel du mois,
     //             details?: {expId: [n, n…]} } — détail d'une dépense saisie en liste (expenses = somme)
     months: {},
   }
@@ -67,6 +67,20 @@ function migrate(d) {
       if (e.equalSplit === undefined) e.equalSplit = false
     }
   for (const k of Object.keys(d.months)) if (d.months[k].savings === undefined) d.months[k].savings = {}
+  // ancien budget prévisionnel unique : recopié sur chaque mois suivi (jusqu'au mois courant au moins)
+  if ('monthlyBudget' in d.settings) {
+    const b = d.settings.monthlyBudget
+    delete d.settings.monthlyBudget
+    if (b != null && b !== '') {
+      const keys = Object.keys(d.months).sort()
+      const today = todayKey()
+      const last = keys.length && keys.at(-1) > today ? keys.at(-1) : today
+      for (let k = d.settings.startMonth || keys[0] || today; k <= last; k = addMonths(k, 1)) {
+        d.months[k] ??= { incomes: {}, real: {}, expenses: {}, savings: {} }
+        d.months[k].budget ??= Number(b)
+      }
+    }
+  }
   return d
 }
 
