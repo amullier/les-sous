@@ -27,6 +27,50 @@ export function parseAmount(s) {
   return parts && sumAmounts(parts)
 }
 
+// ---- Montants libellés : "42,5 carrefour", "12 boulangerie + 30 pharmacie - 5" ----
+
+// "+" sépare toujours ; "-" seulement devant un nombre (pour garder les libellés « pain-choco »)
+function splitSegments(s) {
+  const segs = []
+  let cur = ''
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i]
+    const nextDigit = /^\s*\d/.test(s.slice(i + 1))
+    const afterNum = /(\d|\s)$/.test(cur) || cur.trim() === ''
+    if ((ch === '+' || (ch === '-' && nextDigit && afterNum)) && cur.trim() !== '') {
+      segs.push(cur)
+      cur = ch === '-' ? '-' : ''
+    } else cur += ch
+  }
+  segs.push(cur)
+  return segs
+}
+
+const ENTRY_RE = /^\s*([+-]?)\s*(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,](\d+))?\s*€?\s*(.*?)\s*$/
+
+/** Analyse une saisie en liste de { v, l } (l = libellé, '' si absent). undefined si invalide. */
+export function parseEntries(s) {
+  s = String(s ?? '')
+  if (s.trim() === '') return []
+  const out = []
+  for (const seg of splitSegments(s)) {
+    if (seg.trim() === '') return undefined
+    const m = seg.match(ENTRY_RE)
+    if (!m) return undefined
+    const n = parseFloat(m[2].replace(/\D/g, '') + (m[3] ? '.' + m[3] : ''))
+    out.push({ v: Math.round((m[1] === '-' ? -n : n) * 100) / 100, l: m[4] })
+  }
+  return out
+}
+
+/** Entrées d'une dépense pour un mois : [{ v, l }] (détail liste ou montant unique, avec libellés). */
+export function entriesOf(m, id) {
+  if (!m || m.expenses?.[id] == null) return []
+  const vals = m.details?.[id]?.length > 1 ? m.details[id] : [m.expenses[id]]
+  const labels = m.labels?.[id] ?? []
+  return vals.map((v, i) => ({ v, l: labels[i] ?? '' }))
+}
+
 export function todayKey() {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`

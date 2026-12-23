@@ -2,7 +2,7 @@
   import { store } from './store.svelte.js'
   import AmountInput from './AmountInput.svelte'
   import Icon from './Icon.svelte'
-  import { fmt, fmt0, pct, addMonths, monthLabel, todayKey, trend, sumAmounts } from './utils.js'
+  import { fmt, fmt0, pct, addMonths, monthLabel, todayKey, trend, sumAmounts, entriesOf } from './utils.js'
 
   const S = $derived(store.settings)
   // début de suivi : mois paramétré, sinon mois courant
@@ -184,17 +184,25 @@
   function setExp(k, id, v) {
     const m = ensure(k)
     if (m.details) delete m.details[id]
+    if (m.labels) delete m.labels[id]
     if (v == null) delete m.expenses[id]
     else m.expenses[id] = v
   }
-  // saisie « liste » : on garde le détail des montants, la dépense vaut leur somme
-  const expDetails = (k, id) => md(k).details?.[id] ?? null
-  function setExpList(k, id, list) {
-    if (list.length < 2) return setExp(k, id, list[0] ?? null)
+  // saisie détaillée : montants (liste si plusieurs) + libellés facultatifs, la dépense vaut leur somme
+  const expEntries = (k, id) => entriesOf(store.months[k], id)
+  const labelsOf = (k, id) => expEntries(k, id).filter((x) => x.l)
+  function setExpEntries(k, id, list) {
+    setExp(k, id, list.length ? sumAmounts(list.map((x) => x.v)) : null)
+    if (!list.length) return
     const m = ensure(k)
-    m.details ??= {}
-    m.details[id] = list
-    m.expenses[id] = sumAmounts(list)
+    if (list.length > 1) {
+      m.details ??= {}
+      m.details[id] = list.map((x) => x.v)
+    }
+    if (list.some((x) => x.l)) {
+      m.labels ??= {}
+      m.labels[id] = list.map((x) => x.l)
+    }
   }
 
   // dépense en cours de saisie : surbrillance du nom à gauche
@@ -319,8 +327,8 @@
                     placeholder={lineIncome(k, l) == null && sug != null ? fmt0(sug) : ''}
                     onchange={(v) => setIncome(k, l.id, v)} />
                 {/if}
-                {#if l.personId && lineIncome(k, l) != null && assignedTotal(k) > 0}
-                  <span class="share">{pct(lineIncome(k, l) / assignedTotal(k))}</span>
+                {#if lineIncome(k, l) != null && incomeTotal(k) > 0}
+                  <span class="share">{pct(lineIncome(k, l) / incomeTotal(k))}</span>
                 {/if}
               </div>
             </td>
@@ -456,6 +464,7 @@
             <td class="avg">{fmt0(avg12((k) => expVal(k, e.id)))}</td>
             {#each months as k (k)}
               {@const sug = expSuggest(k, e)}
+              {@const ents = expEntries(k, e.id)}
               {@render tcell(expVal(k, e.id), expVal(addMonths(k, -1), e.id), false)}
               <td class="num">
                 <div class="cellrow">
@@ -465,19 +474,21 @@
                       title="Reprendre le montant du mois précédent ({fmt(sug)})"
                       onclick={() => setExp(k, e.id, sug)}><Icon name="check" size={11} /></button>
                   {/if}
-                  {#if expDetails(k, e.id)?.length > 1}
+                  {#if ents.length > 1 || labelsOf(k, e.id).length}
                     <button
                       class="ghost listic"
-                      title="Détail : {expDetails(k, e.id).map((x) => fmt(x)).join(' + ')}"
-                      onclick={(ev) => ev.currentTarget.nextElementSibling?.focus()}><Icon name="list" size={11} /></button>
+                      class:labelled={labelsOf(k, e.id).length > 0}
+                      tabindex="-1"
+                      title={ents.map((x) => fmt(x.v) + (x.l ? ' · ' + x.l : '')).join('\n')}
+                      onclick={(ev) => ev.currentTarget.nextElementSibling?.focus()}><Icon name={ents.length > 1 ? 'list' : 'tag'} size={11} /></button>
                   {/if}
                   <AmountInput
                     value={expVal(k, e.id)}
                     placeholder={expVal(k, e.id) == null && sug != null ? fmt0(sug) : ''}
                     dimZero
-                    details={expDetails(k, e.id)}
+                    entries={ents}
                     onchange={(v) => setExp(k, e.id, v)}
-                    ondetails={(list) => setExpList(k, e.id, list)}
+                    onentries={(list) => setExpEntries(k, e.id, list)}
                     onediting={(on) => (editingExp = on ? e.id : null)} />
                 </div>
               </td>
@@ -679,6 +690,7 @@
     border-color: var(--cyan);
     box-shadow: 0 0 10px rgba(var(--cyan-rgb), 0.35);
   }
+  .ghost.listic.labelled { color: var(--violet-txt); border-color: rgba(var(--violet-rgb), 0.45); }
   small { font-weight: normal; color: var(--muted); }
   button { cursor: pointer; }
 </style>

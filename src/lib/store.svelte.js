@@ -1,5 +1,6 @@
 import { uid, todayKey, addMonths } from './utils.js'
 import { askCode } from './codePrompt.svelte.js'
+import { migrateProperty } from './immo.js'
 
 const KEY = 'lessous-v1'
 
@@ -27,6 +28,8 @@ export function defaultState() {
       tutorialDone: false,
       lockCode: null, // code de masquage d'écran (confidentialité, pas de vraie sécurité)
       savingsInit: {}, // épargne de départ par personne : { [personId]: n }
+      projectionMonths: 60, // horizon de projection du graphique Épargne : 12, 60 ou 120 mois
+      properties: [], // biens immobiliers : { name, value, downPayment, shares: {pid: %}, loans: [{ id, label, amount, rate, months, start }] }
       categories: [
         cat('Maison', [
           exp('Prêt + assurance', true),
@@ -51,7 +54,8 @@ export function defaultState() {
     },
     // 'YYYY-MM': { incomes: {lineId: n}, real: {personId: n}, expenses: {expId: n}, savings: {personId: n},
     //             budget?: n — budget prévisionnel du mois,
-    //             details?: {expId: [n, n…]} } — détail d'une dépense saisie en liste (expenses = somme)
+    //             details?: {expId: [n, n…]} — détail d'une dépense saisie en liste (expenses = somme),
+    //             labels?: {expId: [s, s…]} } — libellés facultatifs, alignés sur details (ou sur le montant unique)
     months: {},
   }
 }
@@ -61,6 +65,8 @@ function migrate(d) {
   if (d.settings.startMonth === undefined) d.settings.startMonth = null
   if (d.settings.lockCode === undefined) d.settings.lockCode = null
   if (d.settings.savingsInit === undefined) d.settings.savingsInit = {}
+  if (d.settings.properties === undefined) d.settings.properties = []
+  for (const p of d.settings.properties) migrateProperty(p)
   for (const c of d.settings.categories)
     for (const e of c.expenses) {
       if (e.incomeLineId === undefined) e.incomeLineId = null

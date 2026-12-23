@@ -1,10 +1,11 @@
 <script>
-  import { fmt, parseAmount, splitAmounts, sumAmounts } from './utils.js'
+  import { fmt, parseAmount, parseEntries, sumAmounts } from './utils.js'
 
   /**
    * Champ montant : accepte un nombre ou une somme "11,2+50+60".
-   * Si `ondetails` est fourni, taper "+" ou "-" après un montant bascule en saisie « liste » :
-   * chaque montant devient une ligne du détail (`details`), qu'on retrouve en revenant sur la case.
+   * Si `onentries` est fourni, chaque montant peut porter un libellé facultatif tapé à la suite
+   * ("42,5 carrefour"), et taper "+" (ou "-" après un nombre) bascule en saisie « liste » :
+   * chaque montant devient une ligne du détail (`entries` = [{ v, l }]).
    */
   let {
     value = null,
@@ -12,8 +13,8 @@
     placeholder = '',
     onediting = () => {},
     dimZero = false,
-    details = null,
-    ondetails = null,
+    entries = null,
+    onentries = null,
   } = $props()
 
   let editing = false
@@ -24,9 +25,12 @@
   let pending = $state('')
   let pos = $state({})
   const display = $derived(value == null ? '' : fmt(value))
-  const listed = $derived(!!ondetails && details?.length > 1)
-  const total = $derived(sumAmounts(items) + (parseAmount(pending) || 0))
+  const listed = $derived(!!onentries && entries?.length > 1)
+  const pendingSum = $derived(sumAmounts((parseEntries(pending) ?? []).map((x) => x.v)))
+  const total = $derived(sumAmounts(items.map((x) => x.v)) + pendingSum)
 
+  const num = (v) => String(v).replace('.', ',')
+  const entryText = (x) => num(x.v) + (x.l ? ' ' + x.l : '')
   const setText = (s) => (el.value = pending = s)
   const portal = (node) => {
     document.body.appendChild(node)
@@ -42,7 +46,7 @@
   function place() {
     const r = el.getBoundingClientRect()
     const right = document.documentElement.clientWidth - r.right
-    pos = r.bottom + 220 > window.innerHeight
+    pos = r.bottom + 240 > window.innerHeight
       ? { right, bottom: window.innerHeight - r.top + 4 }
       : { right, top: r.bottom + 4 }
   }
@@ -56,10 +60,10 @@
     }
   })
 
-  // ajoute le montant en cours de saisie à la liste (false si invalide)
+  // ajoute la saisie en cours à la liste (false si invalide)
   function pushPending() {
     if (el.value.trim() === '') return true
-    const parts = splitAmounts(el.value)
+    const parts = parseEntries(el.value)
     if (!parts) return false
     items.push(...parts)
     setText('')
@@ -71,25 +75,26 @@
     cancelled = false
     onediting(true)
     if (listed) {
-      startList([...details])
+      startList(entries.map((x) => ({ ...x })))
       setText('')
     } else {
-      el.value = value == null ? '' : String(value).replace('.', ',')
+      const one = onentries && entries?.length === 1 ? entries[0] : null
+      el.value = one ? entryText(one) : value == null ? '' : num(value)
       el.select()
     }
   }
 
   function oninput() {
     pending = el.value
-    if (!ondetails) return
+    if (!onentries) return
     if (listMode && el.value === '+') return setText('')
-    // un "+" ou "-" tapé après un montant : le montant part dans la liste
-    const m = el.value.match(/^(.*\d)\s*([+-])([^+-]*)$/)
-    const parts = m && splitAmounts(m[1])
-    if (!parts) return
+    // "+" tapé après un montant (libellé ou non), ou "-" juste après un nombre : le montant part dans la liste
+    const m = el.value.match(/^(.*\d)\s*(-)$/) || el.value.match(/^(.*\S)\s*(\+)$/)
+    const parts = m && parseEntries(m[1])
+    if (!parts?.length) return
     if (!listMode) startList([])
     items.push(...parts)
-    setText((m[2] === '-' ? '-' : '') + m[3])
+    setText(m[2] === '-' ? '-' : '')
   }
 
   function onkeydown(e) {
@@ -104,8 +109,8 @@
     } else if (listMode && e.key === 'Backspace' && el.value === '' && items.length) {
       // retour arrière sur une case vide : on reprend le dernier montant pour le corriger
       e.preventDefault()
-      setText(String(items.pop()).replace('.', ','))
-    } else if (ondetails && !listMode && e.key === '+' && el.value && el.selectionStart === 0 && el.selectionEnd === el.value.length) {
+      setText(entryText(items.pop()))
+    } else if (onentries && !listMode && e.key === '+' && el.value && el.selectionStart === 0 && el.selectionEnd === el.value.length) {
       // montant existant tout sélectionné : "+" ajoute au lieu de remplacer
       el.setSelectionRange(el.value.length, el.value.length)
     }
@@ -113,9 +118,12 @@
 
   function editItem(i) {
     if (!pushPending()) return
-    setText(String(items.splice(i, 1)[0]).replace('.', ','))
+    setText(entryText(items.splice(i, 1)[0]))
     el.focus()
   }
+
+  const prevEntries = () =>
+    entries?.length ? entries.map((x) => ({ v: x.v, l: x.l ?? '' })) : value == null ? [] : [{ v: value, l: '' }]
 
   function commit() {
     onediting(false)
@@ -125,11 +133,17 @@
       listMode = false
       if (!cancelled) {
         pushPending()
-        const prev = listed ? [...details] : value == null ? [] : [value]
-        if (JSON.stringify(items) !== JSON.stringify(prev)) ondetails($state.snapshot(items))
+        const next = $state.snapshot(items)
+        if (JSON.stringify(next) !== JSON.stringify(prevEntries())) onentries(next)
       }
       items = []
       setText(display)
+      return
+    }
+    if (onentries) {
+      const next = cancelled ? undefined : parseEntries(el.value)
+      if (next && JSON.stringify(next) !== JSON.stringify(prevEntries())) onentries(next)
+      el.value = display
       return
     }
     const v = cancelled ? value : parseAmount(el.value)
@@ -148,9 +162,10 @@
   class="amt"
   class:zero={dimZero && value === 0}
   type="text"
-  inputmode="decimal"
+  inputmode={onentries ? 'text' : 'decimal'}
+  autocomplete="off"
   value={display}
-  placeholder={listMode ? '+ montant' : placeholder}
+  placeholder={listMode ? '+ montant libellé' : placeholder}
   {onfocus}
   {oninput}
   onblur={commit}
@@ -168,12 +183,15 @@
     onmousedown={(e) => e.preventDefault()}>
     {#each items as x, i}
       <div class="it">
-        <button class="v" title="Modifier" onclick={() => editItem(i)}>{fmt(x)}</button>
+        <button class="v" title="Modifier" onclick={() => editItem(i)}>
+          {#if x.l}<span class="lab">{x.l}</span>{/if}
+          <span class="n">{fmt(x.v)}</span>
+        </button>
         <button class="del" title="Supprimer" onclick={() => items.splice(i, 1)}>×</button>
       </div>
     {/each}
     <div class="tot">= {fmt(total)}</div>
-    <div class="hint">Entrée : ajouter · Entrée à vide : valider · Échap : annuler</div>
+    <div class="hint">« 12 boulangerie » · Entrée : ajouter · Entrée à vide : valider · Échap : annuler</div>
   </div>
 {/if}
 
@@ -204,8 +222,9 @@
   .detail {
     position: fixed;
     z-index: 50;
-    min-width: 150px;
-    max-height: 200px;
+    min-width: 190px;
+    max-width: 320px;
+    max-height: 220px;
     overflow-y: auto;
     padding: 6px;
     border: 1px solid rgba(var(--cyan-rgb), 0.45);
@@ -225,7 +244,9 @@
     border-radius: 5px;
     padding: 1px 5px;
   }
-  .it .v { flex: 1; text-align: right; }
+  .it .v { flex: 1; display: flex; align-items: baseline; gap: 10px; text-align: right; min-width: 0; }
+  .it .lab { flex: 1; text-align: left; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .it .n { margin-left: auto; }
   .it .v:hover { color: var(--cyan); background: rgba(var(--cyan-rgb), 0.08); }
   .it .del { color: var(--faint); }
   .it .del:hover { color: var(--red); }
