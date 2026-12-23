@@ -4,9 +4,10 @@
   import AmountInput from './AmountInput.svelte'
   import Icon from './Icon.svelte'
   import PropertyDialog from './PropertyDialog.svelte'
+  import LoanPopover from './LoanPopover.svelte'
   import {
-    newProperty, propReady, readyLoans, loanRemaining, loanPaymentAt, isSmoothed, smoothing, remainingAll, borrowed, paymentAllAt,
-    equityAt, shareOf, paidCount, loanEnd, lastEnd, propValue, principalPaidIn, gainPct,
+    newProperty, propReady, readyLoans, loanStats, smoothing, remainingAll, borrowed, paymentAllAt,
+    equityAt, shareOf, lastEnd, propValue, principalPaidIn, gainPct, insuranceAllAt,
   } from './immo.js'
 
   const S = $derived(store.settings)
@@ -436,30 +437,30 @@
             <span><i class="sw own"></i>À vous <b>{fmt0(net)}</b></span>
             <span><i class="sw bank"></i>Capital restant dû <b>{fmt0(crd)}</b></span>
             <span class="muted">{smoothing(prop)?.ok ? 'Mensualité lissée' : 'Mensualité actuelle'} hors assurance <b>{fmt0(paymentAllAt(prop, now))}</b></span>
+            {#if insuranceAllAt(prop, now) > 0}
+              <span class="muted">Assurance <b>{fmt0(insuranceAllAt(prop, now))}</b> / mois</span>
+            {/if}
           </div>
         </div>
 
-        {#if loans.length > 1}
-          <table class="loantab">
-            <thead>
-              <tr><th class="l">Prêt</th><th>Taux</th><th>Restant dû</th><th>Mensualité</th><th>Échéances</th><th>Fin</th></tr>
-            </thead>
-            <tbody>
-              {#each loans as l (l.id)}
-                {@const done = paidCount(l, now) >= l.months}
-                {@const pay = loanPaymentAt(prop, l, paidCount(l, now) > 0 ? now : l.start)}
-                <tr class:done>
-                  <td class="l">{l.label}{#if isSmoothed(prop, l)}<span class="smtag">lisseur</span>{/if}</td>
-                  <td>{(l.rate ?? 0).toLocaleString('fr-FR')} %</td>
-                  <td>{fmt0(loanRemaining(prop, l, now))}</td>
-                  <td>{done ? '—' : fmt0(pay)}</td>
-                  <td>{paidCount(l, now)} / {l.months}</td>
-                  <td class="fin">{done ? 'remboursé' : monthLabel(loanEnd(l))}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        {/if}
+        <table class="loantab">
+          <thead>
+            <tr><th class="l">Prêt</th><th>Taux</th><th>Restant dû</th><th>Mensualité</th><th>Assurance</th><th class="more"><span class="sr">Simulation</span></th></tr>
+          </thead>
+          <tbody>
+            {#each loans as l (l.id)}
+              {@const st = loanStats(prop, l, now)}
+              <tr class:done={st.done}>
+                <td class="l">{l.label}{#if st.lis}<span class="smtag">lisseur</span>{/if}</td>
+                <td>{(l.rate ?? 0).toLocaleString('fr-FR')} %</td>
+                <td>{fmt0(st.crd)}</td>
+                <td>{st.done ? '—' : fmt0(st.payment)}</td>
+                <td>{st.insMonth > 0 ? fmt0(st.insMonth) : '—'}</td>
+                <td class="more"><LoanPopover {prop} loan={l} {now} /></td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
       {:else}
         <p class="hint">Renseignez le prix du bien et au moins un prêt complet (montant, durée, date du 1er prélèvement) pour calculer l'amortissement. <button class="linkbtn" onclick={openEdit}>Compléter</button></p>
       {/if}
@@ -788,7 +789,8 @@
     border-radius: 999px;
     padding: 0 7px;
   }
-  .loantab .fin { color: var(--muted); text-transform: capitalize; }
+  .loantab .more { width: 1%; text-align: right; white-space: nowrap; padding-left: 12px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .loantab tr.done td { color: var(--dim); }
   .linkbtn { font: inherit; border: none; background: none; padding: 0; color: var(--cyan); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 

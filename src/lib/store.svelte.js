@@ -29,6 +29,8 @@ export function defaultState() {
       lockCode: null, // code de masquage d'écran (confidentialité, pas de vraie sécurité)
       savingsInit: {}, // épargne de départ par personne : { [personId]: n }
       projectionMonths: 60, // horizon de projection du graphique Épargne : 12, 60 ou 120 mois
+      placementRate: 1.7, // taux de placement comparé dans la simulation de remboursement anticipé (Livret A)
+      placeSavings: false, // simulation : placer les sommes économisées à ce taux et comparer les patrimoines
       properties: [], // biens immobiliers : { name, value, downPayment, shares: {pid: %}, loans: [{ id, label, amount, rate, months, start }] }
       categories: [
         cat('Maison', [

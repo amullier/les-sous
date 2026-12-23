@@ -4,7 +4,7 @@
   import Icon from './Icon.svelte'
   import {
     newLoan, loanReady, monthlyPayment, loanEnd, readyLoans, borrowed, gainPct, monthsDiff,
-    smoothing, isSmoothed, loanInterests, defaultSmoothLoan, paliers,
+    smoothing, isSmoothed, loanInterests, defaultSmoothLoan, paliers, hasInsurance,
   } from './immo.js'
 
   /**
@@ -162,6 +162,16 @@
                 <span class="pay r">{loanReady(l) ? fmt0(monthlyPayment(l)) : '—'}</span>
               {/if}
               <button class="del" title="Supprimer ce prêt" onclick={() => removeLoan(i)}><Icon name="trash" size={14} /></button>
+              <div class="insrow">
+                <span class="inslabel">Assurance</span>
+                <span class="in insamt"><AmountInput value={l.insurance} onchange={(v) => (l.insurance = v)} placeholder="—" /></span>
+                <span class="insunit">/ mois, calculée sur</span>
+                <select class="in insbase" bind:value={l.insuranceBase} aria-label="Base de calcul de l'assurance">
+                  <option value="initial">le capital emprunté (cotisation fixe)</option>
+                  <option value="crd">le capital restant dû (cotisation dégressive)</option>
+                </select>
+                {#if l.insuranceBase === 'crd' && hasInsurance(l)}<span class="insunit">montant du 1er mois</span>{/if}
+              </div>
               <span class="meta">
                 {#if loanReady(l)}
                   {#if isSmoothed(draft, l)}<b class="lisb">prêt lisseur</b>{' · '}{/if}{years(l.months)} ans · dernière échéance {monthLabel(loanEnd(l))} · intérêts {fmt0(loanInterests(draft, l))}
@@ -239,6 +249,9 @@
         {:else}Mensualité totale <b>{payMax != null ? fmt0(payMax) : '—'}</b>{/if}
         <small>hors assurance</small>
       </span>
+      {#if ready.some(hasInsurance)}
+        <span>Assurance <b>{fmt0(ready.reduce((a, l) => a + (l.insurance ?? 0), 0))}</b> <small>/ mois au départ</small></span>
+      {/if}
     </div>
     <div class="actions">
       <button class="ghost" onclick={() => dlg.close()}>Annuler</button>
@@ -365,6 +378,11 @@
   .loan.incomplete .pay { color: var(--muted); font-weight: 400; }
   .pay.lis { color: var(--violet-txt); font-size: 13px; white-space: nowrap; }
   .lisb { color: var(--violet-txt); font-weight: 600; }
+  .insrow { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+  .inslabel { font-weight: 600; color: var(--soft); }
+  .insamt { width: 120px; }
+  .insbase { width: auto; font-size: 13px; padding-top: 4px; padding-bottom: 4px; }
+  .insunit { color: var(--muted); }
 
   /* --- lissage --- */
   .switch { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }

@@ -93,7 +93,7 @@
   <nav data-tour="nav">
     <button class:active={screen === 'suivi'} onclick={() => go('suivi')}><Icon name="chart" size={14} /> Suivi</button>
     <button class:active={screen === 'analyse'} onclick={() => go('analyse')}><Icon name="pie" size={14} /> Analyse</button>
-    <button class:active={screen === 'epargne'} onclick={() => go('epargne')}><Icon name="piggy" size={14} /> Épargne</button>
+    <button class:active={screen === 'epargne'} onclick={() => go('epargne')}><Icon name="piggy" size={14} /> Patrimoine</button>
     <button class:active={screen === 'param'} onclick={() => go('param')}><Icon name="settings" size={14} /> Paramétrage</button>
   </nav>
   <button class="savebtn" class:saved onclick={doSave} title="Télécharger un fichier de sauvegarde de vos données">
